@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>القرآن الكريم - تلاوة مباركة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Traditional Arabic', 'Amiri', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0b3b2c, #1a5340);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 8px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: clamp(20px, 4vw, 30px);
+            padding: clamp(12px, 3vw, 20px);
+            box-shadow: 0 30px 70px rgba(0,0,0,0.4);
+            max-width: 1200px;
+            width: 100%;
+            height: 98vh;
+            border: 2px solid #d4af37;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 5px 0 15px;
+            border-bottom: 3px solid #d4af37;
+            padding-bottom: 10px;
+            flex-shrink: 0;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        h1 {
+            color: #8b5a2b;
+            text-align: center;
+            font-size: clamp(20px, 4vw, 28px);
+            margin: 0;
+            flex: 1;
+        }
+        
+        .surah-selector {
+            position: relative;
+            min-width: clamp(120px, 25vw, 200px);
+        }
+        
+        .surah-select {
+            width: 100%;
+            padding: clamp(8px, 1.5vh, 12px) clamp(25px, 4vw, 35px) clamp(8px, 1.5vh, 12px) clamp(12px, 2vw, 15px);
+            font-size: clamp(14px, 3.5vw, 18px);
+            font-family: 'Traditional Arabic', 'Amiri', 'Arial', sans-serif;
+            background-color: #2e7d5e;
+            color: white;
+            border: 2px solid #d4af37;
+            border-radius: 50px;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+        
+        .surah-select:hover {
+            background-color: #1d5b43;
+        }
+        
+        .surah-selector::after {
+            content: '▼';
+            font-size: clamp(12px, 3vw, 16px);
+            color: #d4af37;
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            transition: transform 0.3s;
+        }
+        
+        .surah-selector:hover::after {
+            transform: translateY(-50%) rotate(180deg);
+        }
+        
+        .surah-select option {
+            background-color: white;
+            color: #1e3c2c;
+            font-size: 16px;
+            padding: 10px;
+        }
+        
+        .quran-area {
+            background-color: #e7fee7;
+            border: 3px solid #0bb839;
+            border-radius: clamp(15px, 3vw, 25px);
+            padding: clamp(5px, 1vh, 10px);
+            margin: 0 0 clamp(8px, 2vh, 15px);
+            box-shadow: inset 0 0 30px rgba(184, 134, 11, 0.1);
+            width: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth; /* تفعيل التمرير السلس */
+        }
+        
+        .quran-area::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .quran-area::-webkit-scrollbar-track {
+            background: #f0e6d2;
+            border-radius: 10px;
+        }
+        
+        .quran-area::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 10px;
+        }
+        
+        .verses-line {
+            font-size: clamp(24px, 6vw, 42px);
+            line-height: 1.6;
+            color: #1e3c2c;
+            text-align: center;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px 25px;
+            flex-shrink: 0;
+        }
+        
+        .verse-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        
+        .verse-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: transparent;
+            border: 2px solid #000000;
+            color: #000000;
+            width: clamp(32px, 8vw, 48px);
+            height: clamp(32px, 8vw, 48px);
+            border-radius: 50%;
+            font-size: clamp(18px, 4.5vw, 26px);
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+        
+        .verse-text {
+            font-size: clamp(24px, 6vw, 42px);
+            font-weight: bold;
+            color: #1e3c2c;
+            flex-shrink: 0;
+        }
+        
+        .basmala-text {
+            color: #8b5a2b;
+            font-size: clamp(26px, 6vw, 42px);
+        }
+        
+        .button-container {
+            display: flex;
+            gap: clamp(10px, 2.5vw, 20px);
+            justify-content: center;
+            margin: 5px 0;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+        
+        button {
+            border: none;
+            padding: clamp(8px, 2vh, 12px) clamp(15px, 4vw, 30px);
+            font-size: clamp(16px, 4vw, 22px);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            min-width: clamp(140px, 40vw, 200px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        #addBtn {
+            background-color: #2e7d5e;
+            color: white;
+            border: 2px solid #1d5b43;
+        }
+        
+        #addBtn:hover {
+            background-color: #09034e;
+        }
+        
+        .bottom-frame {
+            background: linear-gradient(145deg, #18b86d, #1d5b43);
+            border-radius: clamp(30px, 5vw, 50px);
+            border: 2px solid #d4af37;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            color: white;
+            flex-shrink: 0;
+            margin-top: 5px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 70px;
+        }
+        
+        .timer-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .timer-box {
+            text-align: center;
+        }
+        
+        .timer-label {
+            font-size: clamp(10px, 2.5vw, 14px);
+            opacity: 0.9;
+            margin-bottom: 2px;
+        }
+        
+        .timer-display {
+            font-size: clamp(16px, 4vw, 26px);
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            direction: ltr;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: rgba(0,0,0,0.2);
+            padding: 2px 10px;
+            border-radius: 30px;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .cycles-section {
+            display: flex;
+            align-items: center;
+        }
+        
+        .cycles-box {
+            text-align: center;
+        }
+        
+        .cycles-label {
+            font-size: clamp(12px, 3vw, 16px);
+            opacity: 0.9;
+            margin-bottom: 2px;
+        }
+        
+        .cycles-display {
+            font-size: clamp(20px, 5vw, 32px);
+            font-weight: bold;
+            background: rgba(0,0,0,0.2);
+            padding: 2px 15px;
+            border-radius: 40px;
+            min-width: 60px;
+            text-align: center;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .center-reset {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+            margin: 0 10px;
+        }
+        
+        .reset-middle-btn {
+            background-color: #8b5a2b;
+            color: white;
+            border: 2px solid #d4af37;
+            border-radius: 40px;
+            padding: 6px 20px;
+            font-size: clamp(14px, 3.5vw, 20px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-width: 130px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .reset-middle-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .reset-middle-btn:hover {
+            background-color: #654321;
+        }
+        
+        .empty-message {
+            font-size: clamp(20px, 5vw, 28px);
+            color: #888;
+            text-align: center;
+            margin: auto;
+            padding: 20px;
+        }
+        
+        @keyframes celebrate {
+            0% { transform: scale(1); background-color: #fff2d7; }
+            50% { transform: scale(1.02); background-color: #ffe4b5; }
+            100% { transform: scale(1); background-color: #fef9e7; }
+        }
+        
+        .celebrate-effect {
+            animation: celebrate 0.6s ease;
+        }
+        
+        @media (max-width: 600px) {
+            .bottom-frame {
+                flex-wrap: wrap;
+                min-height: 100px;
+                gap: 5px;
+            }
+            
+            .timer-section {
+                width: 100%;
+                justify-content: space-around;
+            }
+            
+            .center-reset {
+                width: 100%;
+            }
+            
+            .cycles-section {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌸 القرآن الكريم 🌸</h1>
+            <div class="surah-selector">
+                <select class="surah-select" id="surahSelect">
+                    <option value="0">📖 سورة الإخلاص (4 آيات)</option>
+                    <option value="1">📖 سورة الفاتحة (7 آيات)</option>
+                    <option value="2">📖 سورة القدر (5 آيات)</option>
+                    <option value="3">📖 سورة العاديات (11 آية)</option>
+                    <option value="4">📖 سورة النصر (3 آيات)</option>
+                    <option value="5">📖 سورة الكوثر (3 آيات)</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="quran-area" id="quranArea">
+            <div id="output" class="empty-message">👆 اختر سورة وابدأ القراءة</div>
+        </div>
+        
+        <div class="button-container">
+            <button id="addBtn">
+                <span>➕</span> أضف الآية التالية
+            </button>
+        </div>
+        
+        <div class="bottom-frame">
+            <div class="timer-section">
+                <div class="timer-box">
+                    <div class="timer-label">⏱️ الحالي</div>
+                    <div class="timer-display" id="currentTimerDisplay">00:00</div>
+                </div>
+                <div class="timer-box">
+                    <div class="timer-label">💰 الكلي</div>
+                    <div class="timer-display" id="totalTimerDisplay">00:00</div>
+                </div>
+            </div>
+            
+            <div class="center-reset">
+                <button class="reset-middle-btn" id="resetMiddleBtn">
+                    <span>🔄</span> ابدأ من جديد
+                </button>
+            </div>
+            
+            <div class="cycles-section">
+                <div class="cycles-box">
+                    <div class="cycles-label">📖 عدد المرات</div>
+                    <div class="cycles-display" id="cyclesDisplay">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات السور مع البسملة والآيات
+        const surahList = [
+            {
+                name: 'سورة الإخلاص',
+                verses: [
+                    'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                    'قُلْ هُوَ اللَّهُ أَحَدٌ',
+                    'اللَّهُ الصَّمَدُ',
+                    'لَمْ يَلِدْ وَلَمْ يُولَدْ',
+                    'وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ'
+                ]
+            },
+            {
+                name: 'سورة الفاتحة',
+                verses: [
+                    'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                    'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+                    'الرَّحْمَٰنِ الرَّحِيمِ',
+                    'مَالِكِ يَوْمِ الدِّينِ',
+                    'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+                    'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
+                    'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'
+                ]
+            },
+            {
+                name: 'سورة القدر',
+                verses: [
+                    'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                    'إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ',
+                    'وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ',
+                    'لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ',
+                    'تَنَزَّلُ الْمَلَائِكَةُ وَالرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ',
+                    'سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ'
+                ]
+            },
+            {
+                name: 'سورة العاديات',
+                verses: [
+                    'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                    'وَالْعَادِيَاتِ ضَبْحًا',
+                    'فَالْمُورِيَاتِ قَدْحًا',
+                    'فَالْمُغِيرَاتِ صُبْحًا',
+                    'فَأَثَرْنَ بِهِ نَقْعًا',
+                    'فَوَسَطْنَ بِهِ جَمْعًا',
+                    'إِنَّ الْإِنسَانَ لِرَبِّهِ لَكَنُودٌ',
+                    'وَإِنَّهُ عَلَىٰ ذَٰلِكَ لَشَهِيدٌ',
+                    'وَإِنَّهُ لِحُبِّ الْخَيْرِ لَشَدِيدٌ',
+                    'أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا فِي الْقُبُورِ',
+                    'وَحُصِّلَ مَا فِي الصُّدُورِ',
+                    'إِنَّ رَبَّهُم بِهِمْ يَوْمَئِذٍ لَّخَبِيرٌ'
+                ]
+            },
+            {
+                name: 'سورة النصر',
+                verses: [
+                    'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                    'إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ',
+                    'وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا',
+                    'فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا'
+                ]
+            },
+            {
+                name: 'سورة الكوثر',
+                verses: [
+                    'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                    'إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ',
+                    'فَصَلِّ لِرَبِّكَ وَانْحَرْ',
+                    'إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ'
+                ]
+            }
+        ];
+        
+        let currentSurahIndex = 3; // نبدأ بسورة العاديات
+        let currentVerseIndex = 0;
+        let totalCycles = 0;
+        let isFirstClick = true;
+        
+        let timerInterval = null;
+        let currentSeconds = 0;
+        let totalSeconds = 0;
+        let isTimerRunning = false;
+        
+        const outputDiv = document.getElementById('output');
+        const addBtn = document.getElementById('addBtn');
+        const resetMiddleBtn = document.getElementById('resetMiddleBtn');
+        const surahSelect = document.getElementById('surahSelect');
+        const cyclesDisplay = document.getElementById('cyclesDisplay');
+        const currentTimerDisplay = document.getElementById('currentTimerDisplay');
+        const totalTimerDisplay = document.getElementById('totalTimerDisplay');
+        const quranArea = document.querySelector('.quran-area');
+        
+        // تعيين السورة الحالية في القائمة
+        surahSelect.value = "3";
+        
+        function formatTime(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function updateTimerDisplays() {
+            currentTimerDisplay.textContent = formatTime(currentSeconds);
+            totalTimerDisplay.textContent = formatTime(totalSeconds);
+        }
+        
+        function startTimer() {
+            if (isTimerRunning) return;
+            isTimerRunning = true;
+            timerInterval = setInterval(() => {
+                currentSeconds++;
+                totalSeconds++;
+                updateTimerDisplays();
+            }, 1000);
+        }
+        
+        function pauseTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                isTimerRunning = false;
+            }
+        }
+        
+        function getCurrentSurah() {
+            return surahList[currentSurahIndex];
+        }
+        
+        function getTotalVerses() {
+            return getCurrentSurah().verses.length;
+        }
+        
+        function createDisplay() {
+            const surah = getCurrentSurah();
+            let html = '<div class="verses-line">';
+            
+            for (let i = 0; i <= currentVerseIndex; i++) {
+                const isBasmala = (i === 0);
+                html += `
+                    <div class="verse-item">
+                        ${!isBasmala ? `<span class="verse-number">${i}</span>` : ''}
+                        <span class="verse-text ${isBasmala ? 'basmala-text' : ''}">${surah.verses[i]}</span>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        // دالة التمرير التلقائي إلى أسفل
+        function scrollToBottom() {
+            setTimeout(() => {
+                quranArea.scrollTo({
+                    top: quranArea.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 50); // تأخير بسيط لضمان تحديث DOM
+        }
+        
+        function updateDisplay() {
+            outputDiv.innerHTML = createDisplay();
+            cyclesDisplay.textContent = totalCycles;
+            
+            const totalVerses = getTotalVerses();
+            
+            if (currentVerseIndex >= totalVerses - 1) {
+                addBtn.innerHTML = '<span>✨</span> دورة جديدة';
+            } else {
+                addBtn.innerHTML = '<span>➕</span> أضف الآية التالية';
+            }
+            
+            // تمرير تلقائي إلى الأسفل عند إضافة آية جديدة
+            scrollToBottom();
+        }
+        
+        function resetToBeginning() {
+            currentVerseIndex = 0;
+            totalCycles = 0;
+            isFirstClick = true;
+            pauseTimer();
+            currentSeconds = 0;
+            totalSeconds = 0;
+            updateTimerDisplays();
+            updateDisplay();
+        }
+        
+        surahSelect.addEventListener('change', function() {
+            currentSurahIndex = parseInt(this.value);
+            resetToBeginning();
+        });
+        
+        addBtn.addEventListener('click', function() {
+            const totalVerses = getTotalVerses();
+            
+            if (isFirstClick) {
+                isFirstClick = false;
+                currentVerseIndex = 0;
+                updateDisplay();
+                currentSeconds = 0;
+                startTimer();
+                return;
+            }
+            
+            if (currentVerseIndex >= totalVerses - 1) {
+                totalCycles++;
+                pauseTimer();
+                currentVerseIndex = 0;
+                currentSeconds = 0;
+                updateDisplay();
+                startTimer();
+                
+                document.querySelector('.quran-area').classList.add('celebrate-effect');
+                setTimeout(() => {
+                    document.querySelector('.quran-area').classList.remove('celebrate-effect');
+                }, 600);
+                
+            } else {
+                currentVerseIndex++;
+                updateDisplay();
+            }
+            
+            cyclesDisplay.textContent = totalCycles;
+        });
+        
+        resetMiddleBtn.addEventListener('click', function() {
+            resetToBeginning();
+        });
+        
+        // عرض سورة العاديات مباشرة
+        updateDisplay();
+        updateTimerDisplays();
+        
+        document.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 1) e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>
